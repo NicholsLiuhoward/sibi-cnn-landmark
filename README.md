@@ -117,13 +117,19 @@ Dataset adalah **data primer**: foto isyarat tangan yang diambil sendiri oleh an
 | Validasi | 245 |
 | Uji | 216 |
 
+**Contoh sampel** (satu foto per huruf dari dataset, nama file `<huruf>_<nomor>.jpg`, dipotong persegi hanya untuk tampilan ini).
+
+<p align="center">
+  <img src="docs/contoh_dataset.jpg" alt="Contoh foto dataset SIBI A sampai Z" width="800">
+</p>
+
 ### Download
 
 **Dataset**: [Google Drive](https://drive.google.com/drive/folders/1qsIv9Dz73vA5XUyeKnk9X09VKbrSF39U)
 
-Susunan folder setelah diunduh:
+Susunan folder setelah diunduh (letakkan di root repo dengan nama `dataset/` atau `SIBI DATASETS/`, karena notebook membaca salah satu dari keduanya lewat variabel `DATASET_DIR`):
 ```
-Dataset/
+dataset/
 ├── A/
 ├── B/
 ├── ...
@@ -134,11 +140,15 @@ Dataset/
 
 ## 🏋️ Training
 
-Pelatihan dilakukan di notebook `notebooks/Project_Rill_Final.ipynb` (jalankan dari atas ke bawah dan arahkan path dataset ke folder `Dataset/`).
+Pelatihan dilakukan di notebook `notebooks/Project_Rill_Final_Hasil_Run.ipynb` (jalankan dari atas ke bawah; pastikan folder dataset bernama `dataset/` atau `SIBI DATASETS/` di root repo).
 
 | Parameter | Nilai |
 |---|---|
 | Optimizer | Adam, learning rate 0,001 |
+| Loss | categorical cross-entropy |
+| Batch size | 32 |
+| Epoch maksimum | 100 |
+| Augmentasi | rotasi 15°, geser 10%, zoom 10% (hanya data latih) |
 | Dropout | 0,35 setelah Conv2D kedua, 0,25 setelah pooling kedua |
 | Early stopping | berhenti jika loss validasi tidak membaik selama 10 epoch |
 | Epoch terbaik | 38 (berhenti di epoch 48) |
@@ -163,6 +173,26 @@ Macro F1 naik dari 0,6065 menjadi 0,9671. Jumlah salah di confusion matrix turun
 
 **Perbandingan dengan jurnal acuan**: Rebrastya et al. (2025) melaporkan 87,10% (Test 3, 24 kelas, offline). Dataset dan jumlah kelas berbeda, jadi perbandingan ini hanya deskriptif.
 
+
+### Visualisasi hasil
+
+**Confusion matrix pada 216 foto uji** (baris: huruf sebenarnya, kolom: tebakan model).
+
+| Baseline (83 salah) | Model akhir (7 salah) |
+|---|---|
+| <img src="docs/hasil_cm_baseline.png" alt="Confusion matrix baseline" width="420"> | <img src="docs/hasil_cm_model_akhir.png" alt="Confusion matrix model akhir" width="420"> |
+
+**Perbandingan learning rate Adam** (cross-entropy validasi, model dropout yang sama). Adam 0,001 mencapai loss 0,1844 di epoch 38 dan berhenti di epoch 48; Adam 0,0001 mencapai batas 100 epoch dengan loss 0,5634. Bagian kurva yang terputus disebabkan log epoch yang tidak tersimpan di notebook.
+
+<p align="center">
+  <img src="docs/hasil_learning_rate.png" alt="Perbandingan learning rate Adam" width="800">
+</p>
+
+**Tampilan demo webcam.** Skor yang tampil adalah keyakinan model pada satu tangkapan, bukan akurasi.
+
+<p align="center">
+  <img src="docs/demo_webcam.png" alt="Tampilan demo webcam" width="800">
+</p>
 ---
 
 ## 🏗️ Project Structure
@@ -179,7 +209,7 @@ sibi-cnn-landmark/
 │   └── sibi_landmark_webcam.npz       # pengklasifikasi posisi jari
 ├── web/                    # antarmuka browser (HTML, CSS, JS)
 ├── notebooks/
-│   └── Project_Rill_Final.ipynb       # pelatihan dan evaluasi
+│   └── Project_Rill_Final_Hasil_Run.ipynb  # pelatihan dan evaluasi (beserta hasil run)
 └── docs/                   # diagram alur dan arsitektur
 ```
 
